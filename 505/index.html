@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html manifest="cache.manifest">
+
+<head>
+    <link rel="icon" type="image/png" href="../pspulse.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSPULSE // PS4 5.05 HOST</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #1c1c1c;
+            --panel-2: #242424;
+            --line: #2e2e2e;
+            --line-bright: #454545;
+            --text: #f5f5f5;
+            --muted: #b5b5b5;
+            --dim: #828282;
+            --accent: #a294ff;
+            --red: #ff9b9b;
+        }
+
+        * { -webkit-box-sizing: border-box; box-sizing: border-box; margin: 0; padding: 0; }
+        html { background: #151515; }
+        html, body { min-height: 100%; }
+        body {
+            background-color: #151515;
+            background-image: linear-gradient(rgba(162, 148, 255, .05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(162, 148, 255, .05) 1px, transparent 1px);
+            background-size: 36px 36px;
+            color: #f5f5f5;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            font: 17px/1.4 Consolas, "Liberation Mono", monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        a { color: inherit; }
+
+        .app { display: -webkit-flex; display: flex; -webkit-flex: 1 0 auto; flex: 1 0 auto; -webkit-flex-direction: column; flex-direction: column; margin: 0 auto; padding: 14px 26px 12px; width: 100%; max-width: 1220px; }
+
+        /* Top status bar */
+        .bar {
+            -webkit-align-items: center;
+            align-items: center;
+            border: 1px solid #454545;
+            display: -webkit-flex;
+            display: flex;
+            font-size: 14px;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            letter-spacing: .1em;
+            padding: 10px 16px;
+            text-transform: uppercase;
+        }
+        .bar b { color: #a294ff; font-weight: 400; }
+        .bar-fw { color: #828282; }
+        .bar-fw::before { color: #a294ff; content: "\25CF "; }
+
+        .layout { display: -webkit-flex; display: flex; -webkit-flex: 1 0 auto; flex: 1 0 auto; -webkit-flex-direction: column; flex-direction: column; padding: 20px 0 0; }
+
+        /* Header */
+        .kicker { color: #a294ff; font-size: 14px; letter-spacing: .14em; margin: 0 0 12px; }
+        h1 { font-size: 56px; font-weight: 400; letter-spacing: -.07em; line-height: 1; margin: 0; }
+        h1 em { color: #a294ff; font-style: normal; }
+        .sub { color: #b5b5b5; font-size: 17px; margin: 13px 0 0; max-width: 720px; }
+        .boot { color: #828282; font-size: 14px; list-style: none; margin: 12px 0 0; }
+        .boot li { margin: 3px 0; }
+        .boot b { color: #a294ff; font-weight: 400; }
+
+        /* Status */
+        .status {
+            background: #1c1c1c;
+            border: 1px solid #2e2e2e;
+            margin-top: 20px;
+            padding: 14px 16px;
+        }
+        #progress { margin: 0; padding: 0; }
+        #msgs2 {
+            border-left: 2px solid #a294ff;
+            color: #a294ff;
+            font-size: 17px;
+            line-height: 1.45;
+            min-height: 24px;
+            padding: 4px 10px;
+        }
+        #msgs2 h1, #msgs h1 { color: #f5f5f5 !important; font-size: 16px; font-weight: 400; line-height: 1.45; margin: 0; }
+        #menu { display: none; }
+        #msgs { border-left: 2px solid #a294ff; color: #f5f5f5; font-size: 16px; line-height: 1.45; min-height: 24px; padding: 4px 10px; }
+
+        /* Controls */
+        .controls { border: 1px solid #2e2e2e; margin-top: 14px; padding: 14px; }
+        .section-title {
+            border-bottom: 1px solid #2e2e2e;
+            color: #b5b5b5;
+            font-size: 14px;
+            letter-spacing: .12em;
+            margin-bottom: 11px;
+            padding: 0 4px 10px;
+            text-transform: uppercase;
+        }
+        .grid-goldhen { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: -4px -4px 10px; }
+        .grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: -4px; }
+        .grid-goldhen button,
+        .grid button {
+            background: #1c1c1c;
+            border: 1px solid #454545;
+            color: #f5f5f5;
+            cursor: pointer;
+            font: inherit;
+            min-height: 48px;
+            padding: 10px 14px;
+            text-align: left;
+            width: -webkit-calc(25% - 8px);
+            width: calc(25% - 8px);
+            margin: 4px;
+        }
+        .grid-goldhen button { width: -webkit-calc(50% - 8px); width: calc(50% - 8px); }
+        .grid-goldhen button:hover, .grid-goldhen button:focus,
+        .grid button:hover, .grid button:focus {
+            background: #242424;
+            border-color: #a294ff;
+            color: #a294ff;
+            outline: 0;
+        }
+        .grid-goldhen button:focus, .grid button:focus { -webkit-box-shadow: 0 0 0 2px #151515, 0 0 0 4px #a294ff; box-shadow: 0 0 0 2px #151515, 0 0 0 4px #a294ff; }
+
+        /* NodePlay */
+        .nodeplay {
+            -webkit-align-items: center;
+            align-items: center;
+            background: #1c1c1c;
+            border: 1px solid #454545;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            margin-top: 14px;
+            min-height: 68px;
+            padding: 10px 18px;
+            text-decoration: none;
+        }
+        .nodeplay:hover, .nodeplay:focus { background: #242424; border-color: #a294ff; outline: 0; }
+        .nodeplay:focus { -webkit-box-shadow: 0 0 0 2px #151515, 0 0 0 4px #a294ff; box-shadow: 0 0 0 2px #151515, 0 0 0 4px #a294ff; }
+        .np-label { color: #828282; display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+        .np-name { color: #f5f5f5; display: block; font-size: 24px; margin-top: 2px; }
+        .np-name b { color: #a294ff; font-weight: 400; }
+        .np-open { color: #a294ff; font-size: 14px; }
+
+        /* Footer */
+        .foot {
+            border-top: 1px solid #2e2e2e;
+            color: #828282;
+            font-size: 13px;
+            margin-top: 16px;
+            padding: 12px 4px 2px;
+            text-align: center;
+        }
+        .foot a { color: #b5b5b5; }
+        .foot a:hover, .foot a:focus { color: #a294ff; }
+
+        @media (max-width: 820px) {
+            body { overflow: auto; }
+            .app { padding: 8px 10px; width: 100%; max-width: 560px; }
+            .bar { font-size: 12px; padding: 8px 12px; }
+            .layout { padding-top: 14px; }
+            h1 { font-size: 38px; }
+            .sub { font-size: 16px; }
+            .grid button { width: -webkit-calc(50% - 8px); width: calc(50% - 8px); }
+            .grid-goldhen button { width: -webkit-calc(50% - 8px); width: calc(50% - 8px); }
+        }
+
+        @media (max-width: 430px) {
+            .grid button, .grid-goldhen button { width: -webkit-calc(100% - 8px); width: calc(100% - 8px); }
+            h1 { font-size: 34px; }
+        }
+    </style>
+    <script src="exploit.js"></script>
+</head>
+
+<body onload="start505Host();">
+    <script>
+        var host505Started = false;
+        var host505Watchdog = null;
+
+        function storage505Get(name, fallback) {
+            try {
+                var value = localStorage.getItem(name);
+                return value === null ? fallback : value;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function storage505Set(name, value) {
+            try { localStorage.setItem(name, String(value)); } catch (error) {}
+        }
+
+        function storage505Remove(name) {
+            try { localStorage.removeItem(name); } catch (error) {}
+        }
+
+        function session505Get(name) {
+            try { return sessionStorage.getItem(name); } catch (error) { return null; }
+        }
+
+        function session505Set(name, value) {
+            try { sessionStorage.setItem(name, String(value)); } catch (error) {}
+        }
+
+        function session505Remove(name) {
+            try { sessionStorage.removeItem(name); } catch (error) {}
+        }
+
+        function status505(message) {
+            var element = document.getElementById('msgs2');
+            if (element) element.textContent = message;
+        }
+
+        function isSupported505() {
+            var ua = navigator.userAgent || '';
+            return /PlayStation 4/i.test(ua) &&
+                /PlayStation\s+4[\/ ]5\.05(?:[^0-9]|$)/i.test(ua);
+        }
+
+        function run505Once() {
+            if (host505Started) return;
+            host505Started = true;
+            status505('Starting exploit...');
+            try {
+                exploit();
+            } catch (error) {
+                status505('Startup failed. Reload the browser before retrying.');
+                var menuMessage = document.getElementById('msgs');
+                if (menuMessage) {
+                    menuMessage.textContent = error && error.message ?
+                        error.message : String(error);
+                }
+            }
+        }
+
+        function start505Host() {
+            if (!isSupported505()) {
+                status505('Unsupported device or firmware. PS4 5.05 is required.');
+                return;
+            }
+
+            var ac = window.applicationCache;
+            var hasManifest = document.documentElement.hasAttribute('manifest');
+            if (!ac || !hasManifest) {
+                status505('Offline cache unavailable. Starting online mode...');
+                setTimeout(run505Once, 250);
+                return;
+            }
+
+            var finished = false;
+            function finish() {
+                if (finished) return false;
+                finished = true;
+                if (host505Watchdog !== null) {
+                    clearTimeout(host505Watchdog);
+                    host505Watchdog = null;
+                }
+                return true;
+            }
+
+            function hasUsableCache() {
+                // AppCache keeps the previous copy when a manifest refresh fails.
+                // UNCACHED/OBSOLETE mean there is nothing safe to start from.
+                if (ac.status === ac.UNCACHED || ac.status === ac.OBSOLETE) return false;
+                if (ac.status === ac.IDLE || ac.status === ac.UPDATEREADY) return true;
+                return storage505Get('cached505', '') === 'yes';
+            }
+
+            function startFromCache(message) {
+                if (ac.status === ac.CHECKING || ac.status === ac.DOWNLOADING) {
+                    try {
+                        if (typeof ac.abort === 'function') ac.abort();
+                    } catch (error) {}
+                }
+                ready(message);
+            }
+
+            function ready(message) {
+                if (!finish()) return;
+                storage505Set('cached505', 'yes');
+                session505Remove('cacheReload505');
+                status505(message);
+                setTimeout(run505Once, 500);
+            }
+
+            function updateReady() {
+                if (!finish()) return;
+                storage505Set('cached505', 'yes');
+                try { ac.swapCache(); } catch (error) {}
+                if (session505Get('cacheReload505') !== 'yes') {
+                    session505Set('cacheReload505', 'yes');
+                    status505('Cache updated. Reloading once...');
+                    setTimeout(function () { window.location.reload(); }, 750);
+                } else {
+                    status505('Cache updated. Starting...');
+                    setTimeout(run505Once, 500);
+                }
+            }
+
+            function cacheError() {
+                if (finished) return;
+                if (ac.status === ac.OBSOLETE) {
+                    finish();
+                    storage505Remove('cached505');
+                    status505('Offline cache is obsolete. Clear browser data and reload.');
+                    return;
+                }
+                if (ac.status === ac.UPDATEREADY) {
+                    updateReady();
+                    return;
+                }
+                if (hasUsableCache()) {
+                    startFromCache('Offline cache check failed. Starting from the installed cache...');
+                    return;
+                }
+                finish();
+                storage505Remove('cached505');
+                status505('Offline cache is not installed. Connect once, open this host, wait for "Cache installed", then retry offline.');
+            }
+
+            ac.addEventListener('downloading', function () {
+                status505('Installing offline cache...');
+            }, false);
+            ac.addEventListener('progress', function (event) {
+                if (event && event.total > 0) {
+                    status505('Installing Offline Cache: ' +
+                        Math.round(100 * event.loaded / event.total) + '%');
+                }
+            }, false);
+            ac.addEventListener('cached', function () {
+                ready('Cache installed. Starting...');
+            }, false);
+            ac.addEventListener('noupdate', function () {
+                ready('Offline cache ready. Starting...');
+            }, false);
+            ac.addEventListener('updateready', updateReady, false);
+            ac.addEventListener('error', cacheError, false);
+            ac.addEventListener('obsolete', function () {
+                if (!finish()) return;
+                storage505Remove('cached505');
+                status505('Offline cache is obsolete. Clear browser data and reload.');
+            }, false);
+
+            var cacheInstalled = storage505Get('cached505', '') === 'yes';
+            var offline = false;
+            try { offline = navigator.onLine === false; } catch (error) {}
+
+            if (ac.status === ac.UPDATEREADY) {
+                updateReady();
+            } else if (ac.status === ac.IDLE) {
+                ready('Offline cache ready. Starting...');
+            } else if (cacheInstalled && offline && hasUsableCache()) {
+                // A completed cache already exists and the console is offline.
+                // Do not wait for a manifest check that cannot succeed.
+                startFromCache('Offline mode. Starting from the installed cache...');
+            } else {
+                status505('Waiting for offline cache...');
+                host505Watchdog = setTimeout(function () {
+                    if (finished) return;
+                    if (hasUsableCache()) {
+                        startFromCache('Cache check timed out. Starting from the installed cache...');
+                    } else {
+                        finish();
+                        status505('Cache check timed out. Connect once to install the offline cache, then retry.');
+                    }
+                }, cacheInstalled ? 8000 : 60000);
+            }
+
+            window.addEventListener('pagehide', function () {
+                // Stop a background manifest refresh that is still pending when
+                // the browser closes; the installed copy stays usable.
+                if (!hasUsableCache()) return;
+                if (ac.status === ac.CHECKING || ac.status === ac.DOWNLOADING) {
+                    try {
+                        if (typeof ac.abort === 'function') ac.abort();
+                    } catch (error) {}
+                }
+            }, false);
+        }
+    </script>
+
+    <div class="app">
+        <header class="bar">
+            <span><b>PSPULSE</b> // ps4 hosts</span>
+            <span class="bar-fw">fw 5.05 ready</span>
+        </header>
+
+        <main class="layout">
+            <p class="kicker">$ ./launch --fw-505</p>
+            <h1>FW <em>5.05</em> host</h1>
+            <p class="sub">Offline auto GoldHEN loader by PlayStation Pulse.</p>
+            <ul class="boot">
+                <li>[ <b>ok</b> ] exploit chain ready</li>
+                <li>[ <b>ok</b> ] offline cache ready</li>
+            </ul>
+
+            <div class="status">
+                <div id="progress">
+                    <div id="msgs2">Loading... Please Wait</div>
+                </div>
+                <div id="menu">
+                    <div id="msgs">Ready to Jailbreak</div>
+                </div>
+            </div>
+
+            <div class="controls" id="controls" style="display: none;">
+                <div class="section-title">GoldHEN</div>
+                <div class="grid-goldhen">
+                    <button onclick="load_goldhen18()" onmouseover="msgs.innerHTML='GoldHEN v2.4b18.14 for 5.05 FW'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        GoldHEN v2.4b18.14
+                    </button>
+                    <button onclick="load_goldhen5()" onmouseover="msgs.innerHTML='GoldHEN v2.4b18.10 for 5.05 FW'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        GoldHEN v2.4b18.10
+                    </button>
+                </div>
+
+                <div class="section-title">Payloads</div>
+                <div class="grid">
+                    <button onclick="load_ftp()"
+                        onmouseover="msgs.innerHTML='FTP Server - Start FTP server for file access'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        FTP Server
+                    </button>
+
+                    <button onclick="load_ps4debug()" onmouseover="msgs.innerHTML='PS4Debug - Enable debugging features'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        PS4Debug
+                    </button>
+
+                    <button onclick="load_app2usb()"
+                        onmouseover="msgs.innerHTML='App2USB - Transfer applications to USB storage'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        App2USB
+                    </button>
+
+                    <button onclick="load_backup()" onmouseover="msgs.innerHTML='Backup - Backup system data to USB'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        Backup
+                    </button>
+
+                    <button onclick="load_restore()" onmouseover="msgs.innerHTML='Restore - Restore system data from USB'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        Restore
+                    </button>
+
+                    <button onclick="load_disableUpdates()"
+                        onmouseover="msgs.innerHTML='Disable Updates - Block system updates'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        Disable Updates
+                    </button>
+
+                    <button onclick="load_enableUpdates()"
+                        onmouseover="msgs.innerHTML='Enable Updates - Allow system updates'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        Enable Updates
+                    </button>
+
+                    <button onclick="load_rifRenamer()" onmouseover="msgs.innerHTML='RIF Renamer - Manage license files'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        RIF Renamer
+                    </button>
+
+                    <button onclick="load_kernelClock()" onmouseover="msgs.innerHTML='Kernel Clock - System clock utility'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        Kernel Clock
+                    </button>
+
+                    <button onclick="load_appcacheInstall()"
+                        onmouseover="msgs.innerHTML='AppCache Install - Install application cache'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        AppCache Install
+                    </button>
+
+                    <button onclick="load_historyBlocker()"
+                        onmouseover="msgs.innerHTML='History Blocker - Block browser history tracking'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        History Blocker
+                    </button>
+
+                    <button onclick="load_pupDecrypt()"
+                        onmouseover="msgs.innerHTML='PUP Decrypt - Decrypt PS4 update files'"
+                        onmouseout="msgs.innerHTML='Ready to Jailbreak'">
+                        PUP Decrypt
+                    </button>
+                </div>
+            </div>
+
+            <a class="nodeplay" href="https://nodeplay.net/" target="_blank" rel="noopener">
+                <span><span class="np-label">Premium game servers</span><span class="np-name">Node<b>Play</b></span></span>
+                <span class="np-open">OPEN &#8599;</span>
+            </a>
+
+            <footer class="foot">
+                Author: <a href="https://t.me/sudoBlackArch">BlackArch</a> // Telegram: <a href="https://t.me/PlayStation_Pulse">PlayStation Pulse</a>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        function success() {
+            document.getElementById("menu").style.display = "block";
+            document.getElementById("progress").style.display = "none";
+            document.getElementById("controls").style.display = "block";
+        }
+
+        function allset() {
+            msgs.innerHTML = LoadedMSG;
+        }
+
+        var payloadBusy = false;
+        var PLfile = null;
+        var LoadedMSG = '';
+        var runPAYLOAD1 = null;
+        var allowedPayloads = {
+            'goldhen.bin': true,
+            'goldhen10.bin': true,
+            'ftp.bin': true,
+            'ps4debug.bin': true,
+            'app2usb.bin': true,
+            'backup.bin': true,
+            'restore.bin': true,
+            'disable-updates.bin': true,
+            'enable-updates.bin': true,
+            'rif-renamer.bin': true,
+            'Kernel-Clock.bin': true,
+            'appcache-install.bin': true,
+            'history-blocker.bin': true,
+            'pup-decrypt.bin': true
+        };
+
+        function payloadError(message) {
+            payloadBusy = false;
+            msgs.textContent = message;
+        }
+
+        function load_payload() {
+            if (payloadBusy) return;
+            if (!allowedPayloads[PLfile]) {
+                payloadError('Unknown payload selected. Reload the host.');
+                return;
+            }
+
+            payloadBusy = true;
+            var requestedPayload = PLfile;
+            var req1 = new XMLHttpRequest();
+            req1.open('GET', requestedPayload, true);
+            req1.responseType = 'arraybuffer';
+            req1.timeout = 15000;
+            req1.ontimeout = function () {
+                payloadError('Payload request timed out. Reload before retrying.');
+            };
+            req1.onerror = function () {
+                payloadError('Payload request failed. Check the cached host files.');
+            };
+            req1.onabort = function () {
+                payloadError('Payload request was cancelled. Reload before retrying.');
+            };
+            req1.onreadystatechange = function () {
+                if (req1.readyState !== 4) return;
+                req1.onreadystatechange = null;
+                if (req1.status !== 200 || !req1.response ||
+                    req1.response.byteLength === 0) {
+                    payloadError('Payload file is unavailable. Do not continue.');
+                    return;
+                }
+                if (req1.response.byteLength > 0x200000) {
+                    payloadError('Payload is too large for the reserved memory area.');
+                    return;
+                }
+
+                try {
+                    var paddingSize = (4 - (req1.response.byteLength % 4)) % 4;
+                    var padding1 = new Uint8Array(paddingSize);
+                    var tmp1 = new Uint8Array(req1.response.byteLength + padding1.byteLength);
+                    tmp1.set(new Uint8Array(req1.response), 0);
+                    tmp1.set(padding1, req1.response.byteLength);
+                    var shellcode1 = new Uint32Array(tmp1.buffer);
+                    var code_addr1 = new int64(0x26100000, 0x00000009);
+                    // runBinloader() already reserved this range. Mapping it
+                    // again only leaks another 3 MiB and can race with the
+                    // loader thread, so reuse the existing mapping.
+                    if (!window.pspulseLoaderMapped) {
+                        var mapped1 = p.syscall(477, code_addr1, 0x300000, 7, 0x41000, -1, 0);
+                        if (mapped1 == '926100000') {
+                            window.pspulseLoaderMapped = true;
+                        }
+                    }
+                    for (var i = 0; i < shellcode1.length; i++) {
+                        p.write4(code_addr1.add32(0x100000 + i * 4), shellcode1[i]);
+                    }
+                    runPAYLOAD1 = function () {
+                        // The payload is written at base + 0x100000, so it must be
+                        // entered there. Calling the base itself would execute the
+                        // zero-filled 1 MiB gap first and can fault on cold boot.
+                        p.fcall(code_addr1.add32(0x100000));
+                        PLfile = null;
+                        // Anonymous mmap pages are already zero-filled. Clear only
+                        // the payload bytes that were written at offset 0x100000
+                        // instead of the whole 3 MiB reservation; this avoids a
+                        // long synchronous stall.
+                        for (var x = 0; x < tmp1.length; x += 8) {
+                            p.write8(code_addr1.add32(0x100000 + x), 0);
+                        }
+                        tmp1 = null;
+                        shellcode1 = null;
+                        payloadBusy = false;
+                        runPAYLOAD1 = null;
+                        setTimeout(allset, 50);
+                    };
+                    setTimeout(runPAYLOAD1, 100);
+                } catch (error) {
+                    payloadError('Payload execution failed. Reload before retrying.');
+                }
+            };
+            req1.send(null);
+        }
+
+        function load_goldhen18() {
+            msgs.innerHTML = "Loading GoldHEN v2.4b18.14... Please Wait";
+            LoadedMSG = "GoldHEN v2.4b18.14 Loaded ✔";
+            PLfile = "goldhen.bin";
+            load_payload();
+        }
+
+        function load_goldhen5() {
+            msgs.innerHTML = "Loading GoldHEN v2.4b18.10... Please Wait";
+            LoadedMSG = "GoldHEN v2.4b18.10 Loaded ✔";
+            PLfile = "goldhen10.bin";
+            load_payload();
+        }
+
+        function load_ftp() {
+            msgs.innerHTML = "Loading FTP Server... Please Wait";
+            LoadedMSG = "FTP Server Loaded ✔";
+            PLfile = "ftp.bin";
+            load_payload();
+        }
+
+        function load_ps4debug() {
+            msgs.innerHTML = "Loading PS4Debug... Please Wait";
+            LoadedMSG = "PS4Debug Loaded ✔";
+            PLfile = "ps4debug.bin";
+            load_payload();
+        }
+
+        function load_app2usb() {
+            msgs.innerHTML = "Loading App2USB... Please Wait";
+            LoadedMSG = "App2USB Loaded ✔";
+            PLfile = "app2usb.bin";
+            load_payload();
+        }
+
+        function load_backup() {
+            msgs.innerHTML = "Loading Backup... Please Wait";
+            LoadedMSG = "Backup Loaded ✔";
+            PLfile = "backup.bin";
+            load_payload();
+        }
+
+        function load_restore() {
+            msgs.innerHTML = "Loading Restore... Please Wait";
+            LoadedMSG = "Restore Loaded ✔";
+            PLfile = "restore.bin";
+            load_payload();
+        }
+
+        function load_disableUpdates() {
+            msgs.innerHTML = "Loading Disable Updates... Please Wait";
+            LoadedMSG = "Disable Updates Loaded ✔";
+            PLfile = "disable-updates.bin";
+            load_payload();
+        }
+
+        function load_enableUpdates() {
+            msgs.innerHTML = "Loading Enable Updates... Please Wait";
+            LoadedMSG = "Enable Updates Loaded ✔";
+            PLfile = "enable-updates.bin";
+            load_payload();
+        }
+
+        function load_rifRenamer() {
+            msgs.innerHTML = "Loading RIF Renamer... Please Wait";
+            LoadedMSG = "RIF Renamer Loaded ✔";
+            PLfile = "rif-renamer.bin";
+            load_payload();
+        }
+
+        function load_kernelClock() {
+            msgs.innerHTML = "Loading Kernel Clock... Please Wait";
+            LoadedMSG = "Kernel Clock Loaded ✔";
+            PLfile = "Kernel-Clock.bin";
+            load_payload();
+        }
+
+        function load_appcacheInstall() {
+            msgs.innerHTML = "Loading AppCache Install... Please Wait";
+            LoadedMSG = "AppCache Install Loaded ✔";
+            PLfile = "appcache-install.bin";
+            load_payload();
+        }
+
+        function load_historyBlocker() {
+            msgs.innerHTML = "Loading History Blocker... Please Wait";
+            LoadedMSG = "History Blocker Loaded ✔";
+            PLfile = "history-blocker.bin";
+            load_payload();
+        }
+
+        function load_pupDecrypt() {
+            msgs.innerHTML = "Loading PUP Decrypt... Please Wait";
+            LoadedMSG = "PUP Decrypt Loaded ✔";
+            PLfile = "pup-decrypt.bin";
+            load_payload();
+        }
+    </script>
+
+<!-- PSPulse support link: intentionally lightweight for the PS4 browser. -->
+<style id="pspulse-support-style">
+.pspulse-support{position:fixed;right:18px;bottom:18px;z-index:2147483647;display:block;padding:10px 15px;border:1px solid #9b87ff;border-radius:4px;background:#17151f;color:#b7a9ff!important;font:600 13px Arial,sans-serif;letter-spacing:.2px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.32)}
+.pspulse-support:hover,.pspulse-support:focus{background:#9b87ff;color:#101014!important;outline:none}
+</style>
+<a class="pspulse-support" href="https://sudoblackarch.github.io/support/" aria-label="Support me">Support me!</a>
+</body>
+
+</html>
